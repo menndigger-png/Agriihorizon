@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#174d32">
+<title>AgriHorizon Sénégal</title>
+<style>
+:root{--green:#174d32;--gold:#d8ad50;--light:#f3f7f1;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--light);color:#243328}
+header{background:var(--green);color:white;padding:22px 16px;text-align:center}
+header h1{margin:0;font-size:27px}
+header p{margin:8px 0 0}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:#fff;position:sticky;top:0;z-index:5}
+nav button{white-space:nowrap;border:0;background:var(--green);color:white;padding:11px 14px;border-radius:8px}
+main{max-width:950px;margin:auto;padding:16px}
+section{display:none;background:white;padding:19px;margin:15px 0;border-radius:14px;box-shadow:0 2px 10px #0000000c}
+section.active{display:block}
+h2{color:var(--green)}
+h3{color:#326a43}
+input,select{width:100%;padding:12px;margin:7px 0 13px;border:1px solid #ccd7cd;border-radius:8px;font-size:15px}
+button.action{background:var(--green);color:white;border:0;padding:12px 17px;border-radius:8px;margin:5px 3px;cursor:pointer}
+button.gold{background:var(--gold);color:#222}
+.card{border:1px solid #e0e9df;padding:14px;margin:10px 0;border-radius:10px}
+.lesson{display:block;width:100%;text-align:left;background:#f1f6ef;border:0;padding:13px;margin:6px 0;border-radius:8px;color:#174d32}
+.small{color:#65766a;font-size:13px}
+#clock{font-weight:bold;color:var(--gold)}
+footer{text-align:center;padding:25px;background:var(--green);color:white;margin-top:30px}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<h1>🌱 AgriHorizon Sénégal</h1>
+<p>L’agriculture sénégalaise à portée de main</p>
+<p id="clock"></p>
+</header>
+
+<nav>
+<button onclick="show('home')">Accueil</button>
+<button onclick="show('account')">Mon compte</button>
+<button onclick="show('weather')">Météo</button>
+<button onclick="show('training')">Formations</button>
+<button onclick="show('exam')">Examen</button>
+<button onclick="show('certificate')">Attestation</button>
+</nav>
+
+<main>
+<section id="home" class="active">
+<h2>Bienvenue sur AgriHorizon</h2>
+<p>Une plateforme dédiée à la formation, au conseil et au développement de l'agriculture sénégalaise.</p>
+<div class="card"><h3>🌾 Agriculture</h3><p>Apprends les bases de la production végétale et des cultures.</p></div>
+<div class="card"><h3>🐄 Élevage</h3><p>Découvre les bonnes pratiques d'élevage et de santé animale.</p></div>
+<div class="card"><h3>🥬 Agroalimentaire</h3><p>Découvre la transformation et la conservation des produits agricoles.</p></div>
+<div class="card"><h3>📚 Formation</h3><p>15 modules et 9 leçons par module, avec des quiz de révision.</p></div>
+<button class="action" onclick="show('account')">Créer mon compte</button>
+<button class="action gold" onclick="show('training')">Découvrir les formations</button>
+</section>
+
+<section id="account">
+<h2>👤 Espace utilisateur</h2>
+<div id="register">
+<h3>Créer un compte</h3>
+<input id="lastName" placeholder="Nom" required>
+<input id="firstName" placeholder="Prénom" required>
+<input id="email" type="email" placeholder="Adresse e-mail" required>
+<input id="password" type="password" placeholder="Mot de passe" required>
+<input id="confirm" type="password" placeholder="Confirmer le mot de passe" required>
+<button class="action" onclick="register()">Créer mon compte</button>
+</div>
+<hr>
+<div id="login">
+<h3>Déjà inscrit ? Connexion</h3>
+<input id="loginEmail" type="email" placeholder="Adresse e-mail">
+<input id="loginPassword" type="password" placeholder="Mot de passe">
+<button class="action" onclick="login()">Se connecter</button>
+</div>
+<div id="profile" class="hidden">
+<h3>Mon profil</h3>
+<p id="profileName"></p>
+<button class="action" onclick="logout()">Déconnexion</button>
+</div>
+<p id="accountMessage"></p>
+<p class="small">Version de démonstration : les comptes sont enregistrés dans le navigateur de cet appareil. Ce système n'est pas adapté à la gestion de vrais mots de passe en production.</p>
+</section>
+
+<section id="weather">
+<h2>☀️ Météo du Sénégal</h2>
+<p>Choisis une région pour consulter les conditions météorologiques.</p>
+<select id="region" onchange="getWeather()"></select>
+<div id="weatherResult" class="card">Sélectionne une région.</div>
+</section>
+
+<section id="training">
+<h2>📚 Centre de formation</h2>
+<p>Choisis un module pour découvrir ses neuf leçons et son quiz.</p>
+<div id="modules"></div>
+<div id="lessonArea" class="card hidden"></div>
+<div id="quizArea" class="card hidden"></div>
+</section>
+
+<section id="exam">
+<h2>📝 Examen final</h2>
+<p>Réponds aux questions. Il faut obtenir au moins 50 % pour réussir.</p>
+<div id="examArea"></div>
+<button class="action" onclick="gradeExam()">Valider mon examen</button>
+<p id="examResult"></p>
+</section>
+
+<section id="certificate">
+<h2>🏅 Attestation de formation</h2>
+<p>L'attestation est disponible après réussite à l'examen final (50 % minimum).</p>
+<div id="certificateArea">Tu dois d'abord réussir l'examen.</div>
+</section>
+</main>
+
+<footer>
+<strong>AgriHorizon Sénégal</strong>
+<p>Cultivons ensemble un avenir vert 🌱</p>
+<p>Formation • Agriculture • Élevage • Agroalimentaire</p>
+</footer>
+
+<script>
+const regions=[
+["Dakar",14.7167,-17.4677],["Diourbel",14.65,-16.23],
+["Fatick",14.34,-16.42],["Kaffrine",14.10,-15.55],
+["Kaolack",14.15,-16.07],["Kédougou",12.56,-12.18],
+["Kolda",12.89,-14.95],["Louga",15.62,-16.22],
+["Matam",15.66,-13.26],["Saint-Louis",16.02,-16.49],
+["Sédhiou",12.71,-15.56],["Tambacounda",13.77,-13.67],
+["Thiès",14.79,-16.93],["Ziguinchor",12.57,-16.27]
+];
+
+const topics=[
+["Agriculture générale","Découvrir l'agriculture","Les sols agricoles","Préparer une parcelle","Les semences","Les techniques de semis","L'entretien des cultures","La récolte","Le stockage","La gestion d'une exploitation"],
+["Production végétale","Les plantes cultivées","Choisir une variété","Préparer le terrain","Semer et planter","Irriguer les cultures","Fertiliser les plantes","Protéger les cultures","Récolter","Conserver la production"],
+["Maraîchage","Présentation du maraîchage","Choix du site","Préparation des planches","Production de pépinières","Repiquage","Arrosage","Fertilisation","Protection phytosanitaire","Récolte et vente"],
+["Arboriculture fruitière","Les arbres fruitiers","Choisir les espèces","Préparer le terrain","Planter un arbre","Entretenir les arbres","Tailler les arbres","Gérer les maladies","Récolter les fruits","Valoriser les fruits"],
+["Irrigation agricole","Notions d'irrigation","Besoins en eau","Irrigation manuelle","Goutte-à-goutte","Aspersion","Gestion de l'eau","Entretien du matériel","Économie d'eau","Planifier l'irrigation"],
+["Gestion des sols","Comprendre le sol","Types de sols","Analyser le sol","Améliorer la structure","Compostage","Matière organique","Lutter contre l'érosion","Rotation des cultures","Préserver la fertilité"],
+["Fertilisation","Rôle des nutriments","Besoins des plantes","Engrais organiques","Engrais minéraux","Compost","Dosage des apports","Application des engrais","Suivi des cultures","Gestion durable"],
+["Protection des cultures","Reconnaître les ravageurs","Identifier les maladies","Prévention","Méthodes biologiques","Lutte intégrée","Hygiène des parcelles","Surveillance","Sécurité des traitements","Bilan phytosanitaire"],
+["Élevage bovin","Introduction aux bovins","Choisir les animaux","Logement","Alimentation","Abreuvement","Reproduction","Hygiène","Prévention sanitaire","Commercialisation"],
+["Élevage ovin et caprin","Introduction","Choix des races","Habitat","Alimentation","Reproduction","Soins des jeunes","Santé animale","Gestion du troupeau","Vente"],
+["Aviculture","Introduction à l'aviculture","Choisir les poussins","Construire un poulailler","Alimentation","Abreuvement","Hygiène","Prévention des maladies","Suivi de croissance","Commercialisation"],
+["Agroalimentaire","Introduction","Hygiène alimentaire","Réception des produits","Tri et nettoyage","Transformation","Conditionnement","Conservation","Qualité","Commercialisation"],
+["Entrepreneuriat agricole","Créer son projet","Étude de marché","Identifier les clients","Plan d'affaires","Calcul des coûts","Fixer les prix","Gestion financière","Communication","Développer son activité"],
+["Commercialisation agricole","Comprendre les marchés","Identifier les acheteurs","Fixer les prix","Négociation","Transport","Stockage","Vendre en ligne","Fidéliser les clients","Suivre les ventes"],
+["Agriculture durable","Principes de durabilité","Gestion de l'eau","Protection des sols","Agroécologie","Biodiversité","Compostage","Adaptation climatique","Gestion des déchets","Planifier une exploitation durable"]
+];
+
+let currentModule=0;
+let passed=false;
+
+function show(id){
+ document.querySelectorAll("main section").forEach(s=>s.classList.remove("active"));
+ document.getElementById(id).classList.add("active");
+ window.scrollTo(0,0);
+}
+
+function updateClock(){
+ document.getElementById("clock").textContent=
+ new Date().toLocaleString("fr-FR",{timeZone:"Africa/Dakar",dateStyle:"full",timeStyle:"medium"})+" • GMT";
+}
+setInterval(updateClock,1000);updateClock();
+
+// Comptes locaux de démonstration
+function register(){
+ const n=lastName.value.trim(),f=firstName.value.trim(),
+ e=email.value.trim().toLowerCase(),p=password.value,c=confirm.value;
+ if(!n||!f||!e||!p){accountMessage.textContent="Remplis tous les champs.";return}
+ if(p.length<8){accountMessage.textContent="Le mot de passe doit contenir au moins 8 caractères.";return}
+ if(p!==c){accountMessage.textContent="Les mots de passe ne correspondent pas.";return}
+ let users=JSON.parse(localStorage.getItem("agriUsers")||"{}");
+ if(users[e]){accountMessage.textContent="Cette adresse e-mail possède déjà un compte.";return}
+ users[e]={n,f,p};
+ localStorage.setItem("agriUsers",JSON.stringify(users));
+ localStorage.setItem("agriSession",e);
+ displayProfile();
+ accountMessage.textContent="Compte de démonstration créé !";
+}
+function login(){
+ let e=loginEmail.value.trim().toLowerCase(),p=loginPassword.value;
+ let users=JSON.parse(localStorage.getItem("agriUsers")||"{}");
+ if(!users[e]||users[e].p!==p){accountMessage.textContent="E-mail ou mot de passe incorrect.";return}
+ localStorage.setItem("agriSession",e);displayProfile();
+ accountMessage.textContent="Connexion réussie.";
+}
+function displayProfile(){
+ let e=localStorage.getItem("agriSession");
+ let users=JSON.parse(localStorage.getItem("agriUsers")||"{}");
+ if(!e||!users[e])return;
+ registerBox();profile.classList.remove("hidden");
+ profileName.textContent=users[e].f+" "+users[e].n+" • "+e;
+}
+function registerBox(){
+ document.getElementById("register").classList.add("hidden");
+ document.getElementById("login").classList.add("hidden");
+}
+function logout(){
+ localStorage.removeItem("agriSession");
+ document.getElementById("register").classList.remove("hidden");
+ document.getElementById("login").classList.remove("hidden");
+ profile.classList.add("hidden");
+ accountMessage.textContent="Tu es déconnecté.";
+}
+displayProfile();
+
+// Météo des 14 régions avec Open-Meteo
+const regionSelect=document.getElementById("region");
+regions.forEach((r,i)=>regionSelect.add(new Option(r[0],i)));
+async function getWeather(){
+ const r=regions[regionSelect.value];
+ const box=document.getElementById("weatherResult");
+ box.textContent="Chargement de la météo...";
+ try{
+ const url=`https://api.open-meteo.com/v1/forecast?latitude=${r[1]}&longitude=${r[2]}&current=temperature_2m,relative_humidity_2m,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min&timezone=Africa%2FDakar`;
+ const response=await fetch(url);
+ if(!response.ok)throw Error();
+ const d=await response.json();
+ box.innerHTML=`<h3>${r[0]}</h3>
+ <h2>${d.current.temperature_2m} °C</h2>
+ <p>Humidité : ${d.current.relative_humidity_2m}%</p>
+ <p>Vent : ${d.current.wind_speed_10m} km/h</p>
+ <p>Maximum prévu : ${d.daily.temperature_2m_max[0]} °C</p>
+ <p>Minimum prévu : ${d.daily.temperature_2m_min[0]} °C</p>
+ <p class="small">Données météorologiques • ${d.current.time}</p>`;
+ }catch(e){box.textContent="Météo indisponible. Vérifie ta connexion Internet et réessaie."}
+}
+getWeather();
+
+// Génération des 15 modules et 9 leçons
+const modules=document.getElementById("modules");
+topics.forEach((t,i)=>{
+ let div=document.createElement("div");div.className="card";
+ div.innerHTML=`<h3>Module ${i+1} : ${t[0]}</h3><p>9 leçons • Quiz de révision</p><button class="action" onclick="openModule(${i})">Ouvrir le module</button>`;
+ modules.appendChild(div);
+});
+function openModule(i){
+ currentModule=i;
+ let t=topics[i];
+ let area=document.getElementById("lessonArea");
+ area.classList.remove("hidden");
+ document.getElementById("quizArea").classList.add("hidden");
+ area.innerHTML=`<h3>Module ${i+1} : ${t[0]}</h3>`;
+ t.slice(1).forEach((name,j)=>{
+ let b=document.createElement("button");b.className="lesson";
+ b.textContent="Leçon "+(j+1)+" : "+name;
+ b.onclick=()=>readLesson(i,j);
+ area.appendChild(b);
+ });
+ area.scrollIntoView({behavior:"smooth"});
+}
+function readLesson(i,j){
+ let title=topics[i][j+1];
+ let area=document.getElementById("lessonArea");
+ let old=document.getElementById("lessonContent");
+ if(old)old.remove();
+ let div=document.createElement("div");div.id="lessonContent";div.className="card";
+ div.innerHTML=`<h3>Leçon ${j+1} : ${title}</h3>
+ <p><b>Introduction</b></p>
+ <p>Cette leçon présente les notions essentielles de ${title.toLowerCase()} dans le domaine de ${topics[i][0].toLowerCase()}. Elle permet de comprendre les principes, les objectifs et les bonnes pratiques à appliquer dans une exploitation agricole au Sénégal.</p>
+ <p><b>Développement</b></p>
+ <p>La réussite d'une activité agricole repose sur une bonne préparation et une observation régulière. Il faut d'abord identifier les besoins de l'exploitation, tenir compte des ressources disponibles et choisir des techniques adaptées au climat et au sol. Les producteurs doivent suivre leurs activités, noter les difficultés rencontrées et rechercher des solutions adaptées. Une bonne organisation contribue à améliorer la qualité de la production, à réduire les pertes et à mieux gérer les dépenses. Les pratiques doivent également respecter l'environnement, préserver les ressources naturelles et favoriser la sécurité des travailleurs. Il est utile de demander conseil aux techniciens agricoles lorsque la situation le nécessite.</p>
+ <p><b>Conclusion</b></p>
+ <p>La maîtrise de cette leçon aide à améliorer la gestion de l'exploitation. L'application progressive des bonnes pratiques, accompagnée d'un suivi régulier, permet de renforcer les résultats et de construire une agriculture durable.</p>
+ <button class="action" onclick="openQuiz(${i})">Passer au quiz du module</button>`;
+ area.appendChild(div);
+ div.scrollIntoView({behavior:"smooth"});
+}
+
+// Quiz de chaque module : question de révision personnalisée
+function openQuiz(i){
+ let area=document.getElementById("quizArea");
+ area.classList.remove("hidden");
+ area.innerHTML=`<h3>Quiz du module ${i+1}</h3>
+ <p>Quelle est la meilleure démarche pour progresser en ${topics[i][0].toLowerCase()} ?</p>
+ <label><input type="radio" name="qmod" value="0"> Agir sans préparation ni suivi</label><br>
+ <label><input type="radio" name="qmod" value="1"> Observer, planifier et appliquer les bonnes pratiques</label><br>
+ <label><input type="radio" name="qmod" value="2"> Ignorer les besoins de l'exploitation</label><br>
+ <button class="action" onclick="checkQuiz()">Valider le quiz</button>
+ <p id="quizResult"></p>`;
+ area.scrollIntoView({behavior:"smooth"});
+}
+function checkQuiz(){
+ let a=document.querySelector('input[name="qmod"]:checked');
+ document.getElementById("quizResult").textContent=
+ !a?"Choisis une réponse.":a.value==="1"?"Bonne réponse ! Bravo.":"Réponse incorrecte. Réessaie.";
+}
+
+// Examen final : 10 questions
+const questions=[
+["Quel élément est essentiel à la croissance des plantes ?",["La lumière","Le plastique","Le bruit"],0],
+["Pourquoi analyser le sol ?",["Pour connaître ses caractéristiques","Pour le colorer","Pour le vendre"],0],
+["Quel système permet une irrigation économe ?",["Goutte-à-goutte","Inondation permanente","Aucun système"],0],
+["À quoi sert le compost ?",["À enrichir le sol","À polluer l'eau","À remplacer les semences"],0],
+["Que faut-il faire face à une maladie végétale ?",["Identifier le problème","Ignorer les symptômes","Arracher toutes les cultures"],0],
+["Quel est un besoin essentiel des animaux ?",["Eau propre","Manque d'air","Absence de nourriture"],0],
+["Pourquoi respecter l'hygiène alimentaire ?",["Protéger les consommateurs","Augmenter les déchets","Détériorer les produits"],0],
+["À quoi sert un plan d'affaires ?",["Organiser un projet","Éviter toute gestion","Supprimer les clients"],0],
+["Pourquoi stocker correctement les récoltes ?",["Réduire les pertes","Accélérer la détérioration","Mélanger les déchets"],0],
+["Qu'est-ce que l'agriculture durable ?",["Produire en préservant les ressources","Épuiser les sols","Gaspiller l'eau"],0]
+];
+const examArea=document.getElementById("examArea");
+questions.forEach((q,i)=>{
+ let div=document.createElement("div");div.className="card";
+ div.innerHTML=`<p><b>${i+1}. ${q[0]}</b></p>`;
+ q[1].forEach((a,j)=>div.innerHTML+=`<label><input type="radio" name="exam${i}" value="${j}"> ${a}</label><br>`);
+ examArea.appendChild(div);
+});
+function gradeExam(){
+ let score=0,answered=0;
+ questions.forEach((q,i)=>{
+ let a=document.querySelector(`input[name="exam${i}"]:checked`);
+ if(a){answered++;if(Number(a.value)===q[2])score++}
+ });
+ if(answered<questions.length){examResult.textContent="Réponds aux 10 questions avant de valider.";return}
+ let percent=Math.round(score/questions.length*100);
+ passed=percent>=50;
+ localStorage.setItem("agriPassed",passed?"yes":"no");
+ examResult.textContent=`Résultat : ${score}/10, soit ${percent} %. `+(passed?"Félicitations ! Examen réussi.":"Examen non réussi. Continue tes révisions.");
+ document.getElementById("certificateArea").textContent=passed?"Tu peux maintenant générer ton attestation.":"L'attestation sera disponible après réussite.";
+ if(passed)document.getElementById("certificateArea").innerHTML=`<p>Félicitations ! Tu as réussi l'examen.</p><input id="certName" placeholder="Nom complet pour l'attestation"><button class="action gold" onclick="printCertificate()">Générer mon attestation</button>`;
+}
+function printCertificate(){
+ if(localStorage.getItem("agriPassed")!=="yes"){alert("Tu dois réussir l'examen.");return}
+ let name=document.getElementById("certName").value.trim();
+ if(!name){alert("Entre ton nom complet.");return}
+ let w=window.open("","_blank");
+ w.document.write(`<html><head><title>Attestation AgriHorizon</title><style>body{font-family:Georgia;text-align:center;padding:60px;border:12px double #174d32;margin:20px}h1{color:#174d32;font-size:38px}p{font-size:20px}</style></head><body><h1>AGRIHORIZON SÉNÉGAL</h1><h2>ATTESTATION DE RÉUSSITE</h2><p>Cette attestation est délivrée à</p><h1>${name.replace(/[<>&"]/g,"")}</h1><p>pour avoir réussi l'évaluation finale de la plateforme AgriHorizon.</p><h3>Seuil de réussite : 50 %</h3><p>Fait le ${new Date().toLocaleDateString("fr-FR")}</p><p>AgriHorizon Sénégal</p><script>window.onload=()=>window.print()<\/script></body></html>`);
+ w.document.close();
+}
+</script>
+</body>
+  </html>
+                                 
